@@ -31,7 +31,7 @@ Daily reports email a health summary of the instances in scope - all instances, 
 
 ## What's in the report
 
-* **Checks and object issues** - critical and warning checks, marked new or ongoing (with how long), against the last scheduled report.
+* **Checks and object issues** - critical and warning checks, marked new or ongoing (with how long), against the last scheduled report. Object issues cover backups, drive space, agent jobs and [elastic jobs](/docs/help/elastic-jobs/). Elastic jobs are listed under their Azure server, as on the Summary page.
 * **Open alerts** - Critical to Low, one per instance and alert key. Acknowledged alerts and alerts in a blackout are counted, not listed.
 * **Performance** - exception-based, from the hourly rollups over the last 24 hours: CPU, read/write latency, critical/lock/other waits, blocking, deadlocks and slow/failed queries. Each is judged against the [Performance Summary](/docs/help/performance-summary/) thresholds and, optionally, against the median of the same weekday in 1 to 8 previous weeks. A report can be scoped to certain hours of the day (for example, 09:00-17:00) in a chosen time zone, and a breach can be left out when it's within the usual range for that hour, so a regular maintenance spike isn't reported. Listed instances can show small inline charts and the long running requests behind a finding (backups, DBCC, index maintenance).
 * **Top queries** - CPU, IO latency and total/critical wait findings list the queries behind them, ranked by the increase in the finding's resource: CPU for CPU and waits, physical reads for read latency, logical writes for write latency.

@@ -57,6 +57,11 @@ Schedules can be customized at the service level and you can also override sched
 - [AzureDBResourceStats](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLAzureDBResourceStats.sql)
 *Collects data from sys.dm_db_resource_stats*
 
+### Every 2 min
+#### Azure DB Only:
+- [ElasticJobs](/docs/help/elastic-jobs/)
+*Executions of an elastic job agent's jobs from its job database (what's changed since the last collection), and its jobs, steps and target groups when they've changed. Only does anything where the database is a job database the service can read (jobs_reader).*
+
 ### Every 5 min
 - [QueryStats](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLQueryStats.sql)
 *Statement-level CPU, duration, reads, writes, executions and memory grants from sys.dm_exec_query_stats. The schedule runs, but nothing is collected until Query Stats Top N is set for the connection. See [Query Stats](/docs/help/query-stats/).*

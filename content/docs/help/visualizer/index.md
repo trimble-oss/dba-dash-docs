@@ -3,7 +3,7 @@ title: "DBA Dash Visualizer"
 description: "Install and use DBA Dash Visualizer - a standalone app for viewing SQL Server execution plans, deadlock graphs and result grids without DBA Dash."
 lead: "Open execution plans, deadlock graphs and result grids in the DBA Dash viewers - no repository, service or SQL Server connection required."
 date: 2026-09-29T00:00:00Z
-lastmod: 2026-10-18T00:00:00Z
+lastmod: 2026-11-30T00:00:00Z
 draft: false
 images: []
 weight: 999
@@ -69,6 +69,20 @@ This silently runs the setup program, so it behaves the same way. `winget upgrad
   ```
 
 * Files opened from Explorer, several at once, all open in the one running copy.
+
+### Grid files
+
+{{< callout context="tip">}}
+Available starting from 4.27.0.
+{{< /callout >}}
+
+A grid file - a result set saved from DBA Dash or SSMS, or JSON records such as a log - opens in a grid.
+
+* **Dates and times** show seconds and milliseconds. Right-click a cell or column header and choose **Date and Time Format** to show them another way, or enter your own .NET format under **Custom...**. The choice is remembered.
+* **Reload** reads the file again, to show what has been added to it - such as a log that is still being written. The filter stays on, but the grid starts again at the top.
+* **Watch** does the same whenever the file changes, checking it every couple of seconds, until it's turned off. Only new rows are added, so the scroll position, sort, filter and column widths are kept. A partial last record is shown on the status bar until it's complete.
+* **View File Text** shows the file itself - the JSON or XML as it was written, decompressed for a `.gz` - in the code viewer. The **Format** button indents it, which helps with a file written all on one line; click it again to see the file as written. A file of more than 50 MB of text asks before it's shown.
+* **Nested JSON.** A column whose values are all JSON objects or arrays is shown as links, whether the JSON is nested in a file's records or held as text. Click one to see it indented in the code viewer, or Ctrl+click it to open it as a grid. Right-click any cell of JSON for **View JSON** or **View as Grid**, which opens it on a new tab where it can be filtered and sorted like the rest.
 
 ### JSON lines and Serilog logs
 

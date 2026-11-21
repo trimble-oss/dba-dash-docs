@@ -100,6 +100,28 @@ Line width, column spacing, operator descriptions and node IDs can also be adjus
 
 Collapsed operators are shown as stacked cards with a count of the hidden operators. **Expand All** shows everything again.
 
+## Tables
+
+{{< callout context="tip">}}
+Available starting from 4.27.0. The tab only appears when the host can script tables.
+{{< /callout >}}
+
+The **Tables** tab lists the tables, views and functions the current statement reads or writes. With more than one statement, a **This Statement / All Statements** switch changes the list. For each one it shows:
+
+* The indexes used, with a tooltip for each giving how it's accessed.
+* Seek, scan, lookup and write counts, and its share of the estimated cost.
+* For an actual plan, executions, rows read and logical reads.
+* A link to its missing index suggestions.
+
+[![Query Plan Viewer - Tables tab](plan-viewer-tables-tab.png)](plan-viewer-tables-tab.png)
+
+Select a table to see its definition below - columns, indexes, constraints, triggers and statistics - with the plan's missing index suggestions for it appended in a commented **Missing Indexes** section. An operator's **Object** row in the properties panel, or **Script Table** on its right-click menu, opens the table scrolled to the index that operator uses. Tables are matched by exact database, schema and name, and table variables, temp tables and system objects are left out.
+
+How the definition is read depends on where the plan came from:
+
+* **DBA Dash** shows the latest schema snapshot straight away, labelled with when it was taken and since when the definition was unchanged. **Get Current from Instance** asks the instance through [messaging](/docs/help/messaging/). With no snapshot of the table, the instance is asked automatically when messaging is enabled.
+* **SSMS** hands the plan over with the connection of its query window, so the table is scripted over that connection. See [SSMS Extension](/docs/help/ssms-extension/).
+
 ## Statements
 
 A plan with several statements gets a statement selector above the graph. Statements can be ranked by cost, elapsed time or estimate error, making it easy to find the statement that matters in a large batch or procedure. Use **Save As** to save the selected statement as a `.sqlplan` file of its own.
@@ -227,6 +249,8 @@ Nothing is sent until you press **Submit for analysis**, and the exact request i
 {{< /callout >}}
 
 The analysis is scoped to the selected statement. Along with the plan XML, the request includes what the viewer already knows: insights, missing indexes, waits, parameters, and the operators ranked by their own cost.
+
+From 4.27.0, when the viewer has a [Tables](#tables) tab, an **Include table definitions** option (on by default) also sends the definitions of the tables the statement reads, as the Tables tab scripts them. The model can then check its index advice against the indexes that exist, rather than only the one the plan used. The definitions are read when the AI Analysis tab is shown, and are shown in the preview before anything is sent. Definitions are cut to a fixed size, the most expensive tables first, and literals in them are masked like the rest of the request. A table that can't be read is listed with the reason.
 
 ### Large plans
 

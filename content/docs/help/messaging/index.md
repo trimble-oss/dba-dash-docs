@@ -79,6 +79,8 @@ e.g.
 `%backup%` = Only allow jobs with "backup" in their name or category.
 * Membership of the *AllowJobExecution* or *db_owner* roles in the repository database. (*Application Level constraint*)
 
+Elastic job execution (start and stop) uses the same *Allowed Job Execution* list and the *AllowJobExecution* role, and needs the service login in *jobs_admin* in the job database. See [Elastic Jobs](/docs/help/elastic-jobs/#start-and-stop-jobs).
+
 {{< callout context="caution" icon="outline/alert-triangle" >}}
 Some of the role membership checks are *application level* constraints and could potentially be circumvented by users that have EXECUTE permission on the Messaging schema.
 {{< /callout >}}

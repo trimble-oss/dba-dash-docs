@@ -47,6 +47,7 @@ An alert rule defines a condition that you want to be notified about. To create 
         * THREADPOOL - queries waiting for an available worker thread
         * LCK% - queries blocked
     * Agent Job.
+    * Elastic Job. An elastic job's last execution failed. Raised against the agent's job database, listing the databases it failed against. See [Elastic Jobs](/docs/help/elastic-jobs/#alerts).
     * Service Broker. Queues, the transmission queue, conversations and the broker endpoint. Each check has its own level. Thresholds are set on the [Service Broker](/docs/help/service-broker/#thresholds) tab.
     * Offline - connection to the instance has failed.
     * Restart - instance has recently come back online following a restart.
@@ -78,6 +79,17 @@ The same applies if you have a rule that you want to apply to a different tag - 
 {{< /callout >}}
 
 * Click Save
+
+### Notify and resolve delays
+
+From 4.27.0, rules have **Notify After** and **Resolve After** settings, so an issue has to persist before it's notified, and a short-lived one doesn't restart the cycle.
+
+* **Notify After** - the alert is *Pending* until the issue has lasted this long. If the issue clears first, the alert resolves without sending a notification.
+* **Resolve After** - once the issue clears, the alert is *Resolving* until it has stayed clear for this long. It defaults to the Notify After value, and can be blank to use Notify After.
+
+[![Alerts - Notify After/Resolve After](notify-after.png)](notify-after.png)
+
+If the issue comes back while the alert is resolving, it's the same episode, so an issue that keeps clearing briefly still notifies rather than restarting the Notify After delay. Pending and resolving alerts are left out of the notification bell and the [daily report](/docs/help/daily-reports/). The settings are hidden for SQL Agent alert rules, which never resolve.
 
 ## Notification Channels
 

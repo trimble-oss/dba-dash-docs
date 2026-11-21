@@ -144,6 +144,8 @@ GRANT CREATE ANY DATABASE EVENT SESSION TO DBADashService;
 GRANT ALTER ANY DATABASE EVENT SESSION TO DBADashService;
 ```
 
+To monitor [elastic jobs](/docs/help/elastic-jobs/), the service login needs the **jobs_reader** role in the elastic job agent's job database. Without it the agent isn't detected and nothing is collected. See [Permissions](/docs/help/elastic-jobs/#permissions).
+
 ### Repository Database Permissions
 The service will also need db_owner permissions to the repository database.  The repository database is created by clicking the "Deploy/Update Database" button in the service configuration tool, otherwise it's created when the service starts.  To allow the service account to create the repository database you can use:
 
@@ -206,7 +208,7 @@ Actions that run on a monitored instance also need the **Messaging** role, and t
 
 * **AllowPlanForcing** forces or unforces a Query Store plan, and flushes a plan from cache. The plan forcing log is visible to this role.
 * **AllowKillSession** kills a session. The kill session log is visible to this role.
-* **AllowJobExecution** starts an Agent job the service allows.
+* **AllowJobExecution** starts an Agent job the service allows, and starts or stops an [elastic job](/docs/help/elastic-jobs/#start-and-stop-jobs) it allows.
 * **CommunityScripts** runs the community tools the service allows.
 * **CustomTools** runs [custom tools](/docs/help/custom-tools/).
 * **AdhocXE**, **WatchXE** and **ManageXE** run an ad-hoc trace, watch a session, and start or stop one. See [Extended Events](/docs/help/extended-events/#repository-db-security).
