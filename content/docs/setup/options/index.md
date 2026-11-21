@@ -51,6 +51,30 @@ Similar to the destination connection, your source connection can also be a fold
 
 Source connections can also be added, removed and edited from the DBA Dash GUI when **Allow Connection Changes** is turned on. See [Source connections](/docs/help/messaging/#source-connections). Adding a connection in the config tool reviews every connection in one grid before it is saved.
 
+### ConnectionID prefix
+
+{{< callout context="tip">}}
+Available starting from 4.27.0.
+{{< /callout >}}
+
+Remote services can share a ConnectionID - the same server name at two customers, say - and if their data is imported into one repository, the instances are merged. The prefix is useful for managed service providers and consultants who import data from several customers into one repository. An S3 or folder source can have a **ConnectionIDPrefix**, which is added to the ConnectionID of everything imported from it, so each source's instances stay separate. The remote services and their own repositories keep their ConnectionIDs.
+
+Set it in the **ConnectionIDPrefix** column of the Source tab in the service configuration tool (S3 and folder rows only), or with `DBADashConfig --ConnectionIDPrefix`. A SQL source can't have one. Messages sent back to the remote service have the prefix removed, and messages for instances without the prefix are refused.
+
+## Log format
+
+{{< callout context="tip">}}
+Available starting from 4.27.0.
+{{< /callout >}}
+
+The DBA Dash service writes its file log as Serilog compact JSON (`Logs/log-<hour>.json`) - one object per event, with each message property as a field. It can be opened as a grid in the service configuration tool's **Service Log** dialog, or in [DBA Dash Visualizer](/docs/help/dba-dash-visualizer/). The console output stays as text. The GUI and DBADashAI write their file logs as JSON too.
+
+[![Switch service log format to text](switch-log-format.png)](switch-log-format.png)
+
+* **Switch service log format** in the service configuration tool changes between JSON and text. It takes effect when the service restarts.
+* Your own logging configuration goes in `serilog.local.json`. When it exists, the service reads it in place of `serilog.json`, and upgrades don't overwrite it. Where its settings match the shipped `serilog.json`, the local file is removed, so later defaults are picked up.
+* Every event carries its **ConnectionID** where the work is for one source, so a log can be filtered by source.
+
 ## New connection defaults
 
 The options tabs start with these collections turned on for new connections:
