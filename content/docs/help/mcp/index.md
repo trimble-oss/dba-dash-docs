@@ -91,6 +91,7 @@ Summary tools take `instance` (display name prefix), `hoursBack` (usually defaul
 | `get-waiting-queries` | Queries waiting on a wait type. `tempdbOnly` limits this to tempdb pages |
 | `get-long-running-queries` | The longest queries and open transactions in the snapshots |
 | `get-deadlock-signature` | One deadlock pattern and its latest processes and resources |
+| `index-findings-summary` | [Index findings](/docs/help/index-analysis/#index-findings), most important first, each with advice and a script to review (from 4.28.0) |
 | `describe-deadlock-graph` | A graph that is not in the repository. Pass the XML, or on the local server a `.xdl` path |
 | `describe-query-plan` | A plan that is not in the repository. Pass the XML, or on the local server a `.sqlplan` path |
 

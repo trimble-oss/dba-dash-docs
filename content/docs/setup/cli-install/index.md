@@ -73,6 +73,24 @@ DBADashConfig -c "https://mybucket.s3.amazonaws.com/DBADash" -a RemoveDestinatio
 DBADashConfig -c "Data Source=localhost;Integrated Security=SSPI;Encrypt=True;TrustServerCertificate=True;" -a Add --PlanCollectionEnabled --SlowQueryThresholdMs 1000 --SchemaSnapshotDBs "*"
 ```
 
+### Query Stats
+
+From 4.28.0, `--QueryStatsTopN` turns on the [Query Stats](/docs/help/query-stats/) collection and sets how many query families are kept for each measure ranked.  50 suits most instances.  Omit it to leave the collection off, or set it to 0 to turn it off.  `--QueryStatsPlansPerCollection` sets how many plans a collection fetches (default 50, 0 for none).
+
+```cmd
+DBADashConfig -c "Data Source=localhost;Integrated Security=SSPI;Encrypt=True;TrustServerCertificate=True;" -a Add --QueryStatsTopN 50 --QueryStatsPlansPerCollection 50
+```
+
+Negative values are rejected, and the options only apply to SQL instance connections.  With `--Replace`, the connection's other Query Stats settings, which can only be set in the config file, are kept.  `Add-DBADashSource.ps1` takes the same parameters.
+
+### Index collections
+
+From 4.28.0, `--IndexDatabases` limits the databases the [index collections](/docs/help/index-analysis/) (MissingIndexes, IndexDefinitions and IndexUsage) cover: a comma-separated list where `*` or `%` matches any characters and a leading `-` excludes.  Omit it to cover all databases.  The collections themselves are disabled by default and are enabled on their [schedule](/docs/help/schedule/).
+
+```cmd
+DBADashConfig -c "Data Source=localhost;Integrated Security=SSPI;Encrypt=True;TrustServerCertificate=True;" -a Add --IndexDatabases "*,-Staging*"
+```
+
 ## Remove connection
 
 ```

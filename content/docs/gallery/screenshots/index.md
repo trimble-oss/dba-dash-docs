@@ -99,7 +99,7 @@ toc: true
 *Optional AI analysis of execution plans, with follow-up questions. Nothing is sent until you review the request and submit.*
 
 [![Ask Claude Code from a plan](mcp-analysis.png)](mcp-analysis.png)
-*Hand the open plan to Claude Code, Cursor, VS Code or another MCP client. See [MCP server](/docs/help/mcp/).*
+*Hand the open plan to Claude Code, Cursor, VS Code or another MCP client. See [MCP server](/docs/help/mcp-server/).*
 
 [![Claude Code analysing a plan](claude-code-analysis.png)](claude-code-analysis.png)
 *Claude Code reads the plan through DBA Dash's MCP server and answers in its own window.*

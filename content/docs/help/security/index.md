@@ -3,7 +3,7 @@ title: "Security"
 description: ""
 lead: ""
 date: 2022-09-25T20:30:12+01:00
-lastmod: 2026-10-28T00:00:00+00:00
+lastmod: 2026-12-11T00:00:00+00:00
 draft: false
 images: []
 menu:
@@ -60,6 +60,7 @@ Sysadmin permissions enable the following data to be collected.
 * [This collection](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLServerExtraProperties.sql) needs sysadmin permissions to read data from the registry like processor name, manufacturer and model.  These might be collected anyway if you have WMI enabled.
 * SQL Server instances **older** than 2014 require sysadmin permissions to collect [last good check db time](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLLastGoodCheckDB.sql).
 * The active power plan collection either requires sysadmin permissions or the user needs to be granted EXECUTE permissions on xp_cmdshell and a proxy account configured.  Regardless of sysadmin permissions, the query only collects this data via SQL if xp_cmdshell is already enabled. This data is also collected via WMI if enabled - so sysadmin access isn't required in this instance.
+* The [security health check](/docs/help/security-health-check/) reads registry settings that sys.dm_server_registry doesn't have (protocols, ports, hiding the instance, forcing encryption, login auditing, error log retention and SQL Browser) with sysadmin.  From 4.28.0 they are read over WMI instead when the service account isn't sysadmin, so either works.  The checks that compare SQL logins' password hashes (blank, the login name, common passwords) need CONTROL SERVER, which sysadmin has.
 
 ````SQL
 ALTER SERVER ROLE [sysadmin] ADD MEMBER [{LoginName}]
@@ -199,10 +200,11 @@ The **ManageConnections** role can add, remove and edit source connections from 
 
 These roles are in addition to **App**. A member of **db_owner** can do what they allow without being added to the role.
 
-* **SecurityReports** shows **Server Role Members (sysadmin)** and **SQL Login Password Age**. Both stay hidden without the role.
+* **SecurityReports** shows the [security health check](/docs/help/security-health-check/), **Server Role Members (sysadmin)** and **SQL Login Password Age**. They stay hidden without the role.
+* **ManageSecurityChecks** changes the security health check's configuration, exclusions and references.
 * **RunUserReports** grants EXECUTE on the UserReport schema, which is what makes a [custom report](/docs/how-to/create-custom-reports/#security) visible and runnable.
 * **AIUser** shows the [AI Assistant](/docs/help/ai-assistant/) tab and allows an analysis to be submitted: a plan, a deadlock or performance. The role can unmask the AI service API key, which is what a submit uses. Previewing a request, or copying the prompt, does not need it.
-* **McpUser** is for the [MCP server](/docs/help/mcp/), not the GUI. It can execute the procedures those tools call, including `dbo.QueryStats_Get`, and has SELECT on `dbo` because several performance chart procedures build dynamic SQL. It has no access to the AI service configuration, API keys or stored analyses. `db_owner` already has what the local server needs. The AI service's role is not a member of **McpUser**.
+* **McpUser** is for the [MCP server](/docs/help/mcp-server/), not the GUI. It can execute the procedures those tools call, including `dbo.QueryStats_Get`, and has SELECT on `dbo` because several performance chart procedures build dynamic SQL. It has no access to the AI service configuration, API keys or stored analyses. `db_owner` already has what the local server needs. The AI service's role is not a member of **McpUser**.
 
 Actions that run on a monitored instance also need the **Messaging** role, and the service has to allow the action. See [Messaging](/docs/help/messaging/#security).
 

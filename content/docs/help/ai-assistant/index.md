@@ -395,7 +395,7 @@ Masking is on by default. Plans and deadlock XML are masked before they are pars
 
 The levels are parameter values and literals (the default), parameters, literals, full, and metadata only. Metadata only withholds statement text and replaces logins, hosts and application names with codes. Every masking menu remembers the last choice until the GUI restarts. `AI.DataDetail` in the service configuration is the minimum. A request can mask more, never less. A plan or deadlock request masked less than the setting is refused. The setting is metadata only until it has been read. Follow-up questions mask the tool results they send back, at the current setting.
 
-The same masking applies to the [MCP server](/docs/help/mcp/). An MCP client uses its own model. That is separate from the provider configured here.
+The same masking applies to the [MCP server](/docs/help/mcp-server/). An MCP client uses its own model. That is separate from the provider configured here.
 
 ## Performance analysis
 

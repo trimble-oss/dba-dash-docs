@@ -23,7 +23,7 @@ An MCP server lets Claude Code, Claude Desktop, Cursor, VS Code and Windsurf que
 
 **Options > Connect AI Tools (MCP)** registers `DBADashMCP.exe` with the tools installed on the machine. The exe ships beside the GUI. It connects with the saved GUI connection, as you, and needs the **McpUser** role (or db_owner). The AI service can serve the same tools at `/mcp`.
 
-An **Ask** button beside **AI Analysis** hands the open deadlock, the plan statement, or the instance on the Performance tab to one of those tools. See [MCP server](/docs/help/mcp/).
+An **Ask** button beside **AI Analysis** hands the open deadlock, the plan statement, or the instance on the Performance tab to one of those tools. See [MCP server](/docs/help/mcp-server/).
 
 [![Claude Code analysis of query plan via DBA Dash MCP Server](claude-code-analysis.png)](claude-code-analysis.png)
 
