@@ -22,7 +22,7 @@ You can now save the size/position of the columns in the Slow Query tab:
 
 ## Support for monitoring contained availability groups in SQL 2022
 
-[See here](/docs/help/availability_groups/) for information on availability group support in DBA Dash.  The changes in 2.27.0 set the ConnectionID to the name of the availability group when connected to the listener of a contained availability group.
+[See here](/docs/help/availability-groups/) for information on availability group support in DBA Dash.  The changes in 2.27.0 set the ConnectionID to the name of the availability group when connected to the listener of a contained availability group.
 
 ## is_ledger_on Is now captured for SQL 2022
 

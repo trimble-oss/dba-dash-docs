@@ -3,7 +3,7 @@ title: "Elastic Jobs"
 description: "Monitor Azure SQL Database elastic jobs with DBA Dash: job status, execution history against each target, a timeline, job stats, alerts and the daily report."
 lead: "Job status, execution history against each target database, a timeline and job stats for the jobs of an elastic job agent."
 date: 2026-11-21T00:00:00+00:00
-lastmod: 2026-11-21T00:00:00+00:00
+lastmod: 2026-12-18T00:00:00+00:00
 draft: false
 images: []
 menu:
@@ -89,7 +89,7 @@ Without the permission the job database refuses the EXECUTE, and the message say
 
 Elastic jobs use the same thresholds, exclusions and acknowledgements as SQL Agent jobs. Thresholds can be set at root level (which also applies to SQL Agent jobs), for the job database, or for a job, from the **Configure** menu on the Elastic Jobs tab. The default root thresholds make a job critical if it failed in the last hour, and a warning if it failed in the last 7 days.
 
-* Timed out and canceled executions count as failures. Skipped executions - a step that didn't run against a target because its previous execution there was still running - are counted separately, and aren't failures.
+* Timed out and canceled executions count as failures. From 4.28.1, **Ignore Cancelled** in the thresholds leaves canceled executions out. It doesn't apply to the Elastic Job alert rule. Skipped executions - a step that didn't run against a target because its previous execution there was still running - are counted separately, and aren't failures.
 * **Target fails** are the executions of a job's steps against their targets that failed, which the job step fail thresholds apply to.
 * An exclusion with a category filter doesn't apply to elastic jobs, as they don't have categories.
 

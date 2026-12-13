@@ -17,6 +17,15 @@ toc: true
 
 DBA Dash will automatically capture key performance metrics from the sys.dm_os_performance_counters DMV.  e.g. Page reads/sec, Memory Grants Pending, SQL Compilations/sec and more. The performance counters collected can easily be customized - adding additional counters or removing counters that you are not interested in.  It's also possible to add your own application performance metrics by creating a stored procedure that will return this data in a specified format.
 
+### Memory health (SQL Server 2025)
+
+From 4.28.0, on SQL Server 2025 and Azure, three counters are also collected from `sys.dm_os_memory_health_history` (object name `sys.dm_os_memory_health_history` in the counter configuration):
+
+* **Memory Health Max Severity** - the worst severity in the minute up to the latest snapshot, so a spike between collections isn't missed.  SQL Server takes a snapshot every 15 seconds.  It has thresholds of 2 (warning, medium severity) and 3 (critical, high severity), so a medium or high severity in the period shows as an insight on the Performance tab.
+* **Allocation Potential Memory (MB)** and **Reclaimable Cache Memory (MB)** - from the latest snapshot.
+
+They are on by default and shown on the **Memory** tab.  Older versions are unaffected, and a login that can't read the DMV skips these counters rather than failing the collection.
+
 ## OS Performance Counters
 
 Performance Counters can be customized by clicking the *Performance Counters* button on the *Options* tab of the service configuration tool.

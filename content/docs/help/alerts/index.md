@@ -3,7 +3,7 @@ title: "Alerts"
 description: "How to create alerts with DBA Dash"
 lead: ""
 date: 2025-01-16T08:00:00+00:00
-lastmod: 2026-11-16T00:00:00+00:00
+lastmod: 2026-12-18T00:00:00+00:00
 draft: false
 images: []
 menu:
@@ -91,6 +91,14 @@ From 4.27.0, rules have **Notify After** and **Resolve After** settings, so an i
 
 If the issue comes back while the alert is resolving, it's the same episode, so an issue that keeps clearing briefly still notifies rather than restarting the Notify After delay. Pending and resolving alerts are left out of the notification bell and the [daily report](/docs/help/daily-reports/). The settings are hidden for SQL Agent alert rules, which never resolve.
 
+### Cancelled jobs
+
+A cancelled SQL Agent job counts as a failed one by default.  From 4.28.1, set **Ignore Cancelled** on an Agent Job rule to alert only for executions that failed.  Cancelling a job doesn't resolve the alert for an earlier failure.
+
+The job thresholds have the same option, **Ignore Cancelled (don't count cancelled jobs as failed)**, for the job status on the Summary page and in the [daily report](/docs/help/daily-reports/).  It can be set at root, instance or job level.  The two are separate, so set both to leave cancelled jobs out of your alerts and your daily checks.  The failed count in Job Stats always includes them, with a separate cancelled count available.
+
+The Elastic Job alert rule doesn't have the option.
+
 ## Notification Channels
 
 A notification channel defines where to send the alert notification. To create a channel:
@@ -99,7 +107,7 @@ A notification channel defines where to send the alert notification. To create a
   * Webhook - For Google chat and generic webhooks.  Google chat supports threaded conversations.
   * Slack - Slack can also be configured as a webhook, but this option uses the API and supports threaded conversations.
   * Teams - Post alerts to a Microsoft Teams channel using a Teams Workflow.  See [Microsoft Teams](#microsoft-teams).
-  * Email - Select an [email server](#email-servers) and enter the recipients.
+  * Email - Select an [email server](#email-servers) and enter the recipients.  From 4.28.1, **To Email** and **Resolution To Email** can have several addresses, separated by semicolons.  Everyone on the list receives the same email.  Include a name with `Name <name@example.com>`.
   * PagerDuty. *Select the service in PagerDuty.  Click Integrations.  Click to add an Events API V2 integration.  This provides the integration key required when setting up the notification channel in DBA Dash*
 * Configure the channel.
   * Alert Message Consolidation Threshold - *The number of notifications that will trigger a single consolidated alert notification to reduce noise.  Default 5.*
@@ -215,13 +223,27 @@ Notification channel groups let you target alert rules to specific sets of notif
 
 1. On the Alerts tab, click *Configure*.
 2. Click **Add Group**, enter a name, and click OK.
-3. Create or edit a notification channel and assign it to the group.
+3. Create or edit a notification channel and assign it to the group.  From 4.28.1, a channel can be in several groups.
 
 ![Notification Channel](notification-channel.png)
 
 4. When creating or editing an alert rule, select the group to control where notifications are sent.
 
 ![Alert Rule](alert-rule.png)
+
+#### Alerting several teams
+
+From 4.28.1, a channel can belong to more than one group, so one alert can reach several teams without duplicating rules or channels:
+
+1. Create a group for the teams to share.
+2. Add each team's channel to it.  The channels stay in their own groups too.
+3. Assign the rule to the shared group.
+
+It's still a single alert, with one acknowledgement.
+
+* If rules in different groups raise the same alert, a channel that's in more than one of them is only sent the highest priority one.  If that resolves while another is still active, the channel is sent the other.
+* Deleting a group moves its rules to the default group, along with any of its channels that aren't in another group.  Its active alerts are closed.
+* Channels keep their existing group when you upgrade.
 
 
 ## Desktop notifications

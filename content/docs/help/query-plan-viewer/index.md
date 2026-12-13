@@ -3,7 +3,7 @@ title: "Query Plan Viewer"
 description: "Use the DBA Dash query plan viewer to explore execution plans, with operator ranking, insights and optional AI analysis."
 lead: "A built-in execution plan viewer - ranked operators, badges for the things worth spotting, static insights, plan comparison, and optional AI analysis."
 date: 2026-09-29T00:00:00Z
-lastmod: 2026-11-05T00:00:00Z
+lastmod: 2026-12-18T00:00:00Z
 draft: false
 images: []
 weight: 999
@@ -119,8 +119,45 @@ Select a table to see its definition below - columns, indexes, constraints, trig
 
 How the definition is read depends on where the plan came from:
 
-* **DBA Dash** shows the latest schema snapshot straight away, labelled with when it was taken and since when the definition was unchanged. **Get Current from Instance** asks the instance through [messaging](/docs/help/messaging/). With no snapshot of the table, the instance is asked automatically when messaging is enabled.
+* **DBA Dash** shows the latest schema snapshot straight away, labelled with when it was taken and since when the definition was unchanged. **Get Current from Instance** asks the instance through [messaging](/docs/help/messaging/). With no snapshot of the table, the instance is asked automatically when messaging is enabled. From 4.28.1, a snapshot over a day old is shown with a warning. When it's over a week old the instance is asked instead, if messaging is enabled, and the snapshot is used if there's no answer within 30 seconds.
 * **SSMS** hands the plan over with the connection of its query window, so the table is scripted over that connection. See [SSMS Extension](/docs/help/ssms-extension/).
+
+From 4.28.0 an **Est. Rows** column gives the table's row count as the optimizer saw it (the plan's TableCardinality), which is used to size missing index suggestions.
+
+## Missing indexes
+
+{{< callout context="tip">}}
+Missing index advice is available starting from 4.28.0.
+{{< /callout >}}
+
+SQL Server's missing index suggestions are a starting point. They don't know about the indexes the table already has, and following them blindly leads to overlapping indexes and copies of the table. The viewer checks each suggestion against the table's definition - read in the same way as the [Tables](#tables) tab - and against how the plan reads the table. The same advice, numbered the same way, appears everywhere a suggestion is shown: the **Advice** column on the **Missing Indexes** tab, the properties panel and its insights, **Copy Missing Index T-SQL**, the Tables tab and the [AI Analysis](#ai-analysis) request.
+
+[![Missing index advice on the Tables tab](missing-index-advice.png)](missing-index-advice.png)
+
+**Against the table:**
+
+* An existing index that already covers the suggestion, and why the plan didn't use it - disabled, filtered, or created after the plan was compiled.
+* An index to widen with included columns, or one keyed on the same leading columns to re-create wider.
+* An index a column or two short of covering, and the compromise of including them.
+* Suggestions that can be combined into one index, grown out of an existing index where one leads the combined key.
+* A filtered index the query can't use because it doesn't compare the filter's columns - said as the reason, rather than offering to widen it.
+* Constraints, unique, filtered and clustered indexes are described rather than changed. Re-create scripts use `DROP_EXISTING` and keep the index's filter, options and storage.
+* A suggestion holding most of the table's columns is reported as a second copy of the table, naming the large object and wide columns it would copy.
+* Warnings for wide and large object included columns, a key past 1,700 bytes or 16 columns, a key of bit columns only, and a rough size for the new index from the column types and the table's rows.
+
+**Against the plan:**
+
+* The reads the suggestion would replace, with their predicates, and the key or RID lookups it removes.
+* What the plan does with each column - which nodes seek, join or filter on it - and an implicit conversion on a key column.
+* How much of the table the read keeps. Where the included columns are wide and a seek finds well under the tipping point, a narrower index that keeps the lookup is offered as an option, with its size.
+* Where a suggestion lists more than one inequality column and only the first can be sought, a better key order is offered.
+* When the table is read more than once with nothing to tell the reads apart, the suggestion is said to be ambiguous.
+
+The script lists findings and warnings (marked `!`) first, with alternatives in block comments. A new index's `CREATE INDEX` ends with a commented-out `--WITH (DATA_COMPRESSION = ?)` for you to decide. Each statement is under a `USE` for its database.
+
+The **Missing Indexes** tab reads the table definitions when it's opened. **View T-SQL** opens at once with the plan's suggestion, noting that the table's indexes are being read, and is replaced with the checked script when they are in. **Copy T-SQL** waits for them.
+
+The [Query Stats](/docs/help/query-stats/#missing-indexes-grid) report's **Missing Indexes** grid gives the same advice.
 
 ## Statements
 
@@ -135,7 +172,7 @@ Right-click a row in the statements grid to compare that statement with the one 
 | **Plan** | The graph, plus the selected operator's properties and insights |
 | **Insights** | Plan warnings from SQL Server and DBA Dash's own [insights](#insights), worst first, each linked back to its operator |
 | **Operators** | Every operator in the plan listed in a grid, with a link back to its place on the chart |
-| **Missing Indexes** | Missing index requests with a `CREATE INDEX` statement |
+| **Missing Indexes** | Missing index requests with a `CREATE INDEX` statement, and [advice](#missing-indexes) on each |
 | **Expressions** | Computed expressions and where they are worked out |
 | **Parameters** | Compiled and runtime values, scriptable as `DECLARE` statements |
 | **Waits** | Wait stats from an actual plan, with a link to what each wait type means |
@@ -172,6 +209,7 @@ Similar to the [deadlock viewer's findings](/docs/help/deadlocks/#findings-stati
 * **Excessive memory grant** - on actual plans, a grant of 1 GB or more with less than 15% used. On estimated plans, a desired grant of 1 GB or more.
 * **Memory grant waits** - with an explanation of `RESOURCE_SEMAPHORE` queuing.
 * **Optional parameters** - catch-all predicates such as `WHERE (col = @p OR @p IS NULL)`, `col = ISNULL(@p, col)` or `col = COALESCE(@p, col)` without `OPTION (RECOMPILE)`. One cached plan can't seek on these conditions. The insight lists the fixes and their costs: `OPTION (RECOMPILE)` (showing this plan's compile CPU next to its run CPU), dynamic SQL with `sp_executesql`, or SQL Server 2025's optional parameter plan optimization. Plans already compiled by SQL Server 2025 as optional parameter variants are reported as information.
+* **Parameter compiled as NULL** - a parameter whose compiled value was NULL and which is compared (`col >= @p`, `@flag = 1`), where NULL matches nothing, so the plan was costed for no rows. Commonest where a procedure's parameter defaults to NULL and is given a value inside it, after the plan was compiled. Not reported for an `IS NULL` test, the catch-all pattern, or a parameter that ran as NULL.
 * **No partition elimination** - a partitioned scan or seek that reads every partition. A common cause is a predicate whose data type doesn't exactly match the partition function, e.g. `DATETIME` against a `DATETIME2` partition function, or `DATETIME2(7)` against `DATETIME2(3)`.
 * **Early abort** - e.g. optimization that stopped due to a memory limit.
 * **Warnings and missing indexes** - repeated warnings are grouped together.
@@ -236,7 +274,7 @@ Tab captions show the number of changes, e.g. **Operators (1 changed)**.
 
 [![AI plan analysis](ai-plan-analysis.png)](ai-plan-analysis.png)
 
-The **Ask** menu beside **AI Analysis** can hand the statement to Claude Code, Cursor or another [MCP](/docs/help/mcp/) client.
+The **Ask** menu beside **AI Analysis** can hand the statement to Claude Code, Cursor or another [MCP](/docs/help/mcp-server/) client.
 
 [![Ask an AI tool](mcp-analysis.png)](mcp-analysis.png)
 
@@ -250,7 +288,7 @@ Nothing is sent until you press **Submit for analysis**, and the exact request i
 
 The analysis is scoped to the selected statement. Along with the plan XML, the request includes what the viewer already knows: insights, missing indexes, waits, parameters, and the operators ranked by their own cost.
 
-From 4.27.0, when the viewer has a [Tables](#tables) tab, an **Include table definitions** option (on by default) also sends the definitions of the tables the statement reads, as the Tables tab scripts them. The model can then check its index advice against the indexes that exist, rather than only the one the plan used. The definitions are read when the AI Analysis tab is shown, and are shown in the preview before anything is sent. Definitions are cut to a fixed size, the most expensive tables first, and literals in them are masked like the rest of the request. A table that can't be read is listed with the reason.
+From 4.27.0, when the viewer has a [Tables](#tables) tab, an **Include table definitions** option (on by default) also sends the definitions of the tables the statement reads, as the Tables tab scripts them. The model can then check its index advice against the indexes that exist, rather than only the one the plan used. The definitions are read when the AI Analysis tab is shown, and are shown in the preview before anything is sent. Definitions are cut to a fixed size, the most expensive tables first, and literals in them are masked like the rest of the request. A table that can't be read is listed with the reason. From 4.28.0 each definition is followed by the viewer's [missing index advice](#missing-indexes) for the table.
 
 ### Large plans
 

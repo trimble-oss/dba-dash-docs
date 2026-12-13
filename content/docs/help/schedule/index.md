@@ -45,7 +45,7 @@ Schedules can be customized at the service level and you can also override sched
 - [AvailabilityGroups](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLAvailabilityGroups.sql)
 *Collects data from sys.availability_groups*
 - [MemoryUsage](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLMemoryUsage.sql)
-*Collects data from sys.dm_os_memory_clerks*
+*Collects data from sys.dm_os_memory_clerks.  From 4.28.0 it also runs on Azure SQL Database (not master).  Databases in an elastic pool share an engine, so each shows the pool's memory clerks.*
 - [ResourceGovernorWorkloadGroups](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLResourceGovernorWorkloadGroups.sql)
 *Collects data from sys.dm_resource_governor_workload_groups, only if workload groups have been configured.*
 - [ResourceGovernorResourcePools](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLResourceGovernorResourcePools.sql)
@@ -68,7 +68,7 @@ Schedules can be customized at the service level and you can also override sched
 - [Deadlocks](/docs/help/deadlocks)
 *Deadlock graphs from an extended events session. Nothing is collected until a capture option is set for the connection.*
 - AGHealthEvents
-*Reads the built-in AlwaysOn_health extended events session. Instances with no availability groups, or where that session is not running, are skipped. See [Availability Groups](/docs/help/availability_groups/#failover-history).*
+*Reads the built-in AlwaysOn_health extended events session. Instances with no availability groups, or where that session is not running, are skipped. See [Availability Groups](/docs/help/availability-groups/#failover-history).*
 
 ### Every Hour
 - [ServerProperties](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SQL/SQLServerProperties.sql)
@@ -143,6 +143,10 @@ Add [your own](/docs/help/custom-checks) checks to DBA Dash.
 *Collects data from sys.database_query_store_options for each database*
 - [IdentityColumns](/docs/help/identity-columns)
 *Collects last identity value and row count for tables with identity values exceeding the capture threshold for % used*
+- [TLSCertificate](/docs/help/tls-certificates)
+*Reads the certificate the instance uses to encrypt connections from a TLS handshake.  No query is run.*
+- [SecurityConfig](/docs/help/security-health-check)
+*Collects the instance settings, SQL login password policy and database objects used by the security health check. Registry settings are read over WMI where the service account isn't sysadmin.*
 
 ### Daily @ 11pm
 - [Database Schema Snapshots](https://github.com/trimble-oss/dba-dash/blob/main/DBADash/SchemaSnapshotDB.cs) (Not enabled by default)
@@ -163,6 +167,12 @@ Add [your own](/docs/help/custom-checks) checks to DBA Dash.
 *Spinlock collisions, spins, sleep time and backoffs from sys.dm_os_spinlock_stats. The suggested schedule once enabled is every minute. Shown on the Spinlocks tab with a SQL Server CPU line, including Azure SQL Database.*
 - [ServiceBroker](/docs/help/service-broker/)
 *Queues, the transmission queue, conversations and the Service Broker endpoint. The suggested schedule once enabled is every five minutes.*
+- [MissingIndexes](/docs/help/index-analysis/#missingindexes)
+*Missing index suggestions from the DMVs, in one instance wide query. The suggested schedule once enabled is every hour.*
+- [IndexDefinitions](/docs/help/index-analysis/#indexdefinitions)
+*Each database's indexes and their sizes. It visits every database, so the suggested schedule once enabled is daily, outside your index maintenance window.*
+- [IndexUsage](/docs/help/index-analysis/#indexusage)
+*Index reads and writes from sys.dm_db_index_usage_stats, in one instance wide query. Enable it with IndexDefinitions. The suggested schedule once enabled is every hour.*
 
 ## Triggering collections on demand
 
